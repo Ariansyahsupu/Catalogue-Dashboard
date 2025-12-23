@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            950: '#020617',  /* Main Background */
+                            900: '#0f172a',  /* Card Background */
+                            800: '#1e293b',  /* Borders/Hover */
+                            700: '#334155',  /* Muted Text */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- PapaParse -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #e2e8f0; }
+        
+        .card-hover:hover { 
+            transform: translateY(-2px); 
+            transition: all 0.3s ease; 
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.5); 
+            border-color: #3b82f6;
+        }
+
+        .custom-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Loading Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: inherit;
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden bg-slate-950 text-slate-200">
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#020617] relative">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-900/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <!-- Top Header -->
+        <header class="h-16 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 flex items-center justify-between px-4 sm:px-8 z-20 sticky top-0 shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-blue-600 to-indigo-600 p-1.5 rounded-lg shadow-lg shadow-blue-500/20">
+                        <i class="ph-fill ph-cubes text-white"></i>
+                    </div>
+                    <h1 class="text-lg font-bold text-slate-100">Catalogue Dashboard</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="dataSourceBadge" class="text-xs font-medium px-3 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-full transition-all flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 pulse-dot relative"></span>
+                    Connecting to Sheet...
+                </span>
+                <button class="relative p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition-colors">
+                    <i class="ph ph-bell text-xl"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-900 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area (Full Height, No Scroll on large screens if content fits) -->
+        <div class="flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto custom-scroll relative z-10 gap-6">
+            
+            <!-- 1. ACV Improvement Catalogue -->
+            <div class="bg-gradient-to-r from-violet-900 via-purple-900 to-fuchsia-900 rounded-3xl p-1.5 relative overflow-hidden shadow-2xl shadow-purple-900/30 shrink-0 min-h-[250px] flex flex-col">
+                <div class="bg-slate-900/40 backdrop-blur-md rounded-2xl p-8 h-full w-full flex flex-col justify-between">
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -left-10 -bottom-10 w-48 h-48 bg-fuchsia-500/20 rounded-full blur-3xl"></div>
+
+                    <div class="relative z-10 mb-4">
+                        <div class="flex items-center gap-4 border-b border-white/10 pb-4">
+                            <div class="p-3 bg-fuchsia-500/20 rounded-xl text-fuchsia-300 shadow-lg shadow-fuchsia-500/10">
+                                <i class="ph-fill ph-list-checks text-3xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl font-bold text-white tracking-tight">ACV Improvement Catalogue</h2>
+                                <p class="text-purple-200 text-base opacity-80 mt-1">Strategic Achievement Indicators</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal List Layout -->
+                    <div class="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-6 flex-1 items-center" id="acvCatalogueList">
+                        <!-- JS will populate this -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT SPLIT -->
+            <!-- Flex container to manage height distribution -->
+            <div class="flex-1 flex flex-col gap-6 min-h-0">
+                
+                <!-- SECTION A: PROGRESS CARDS (Enlarged Height / Flex-grow 2) -->
+                <!-- Takes more vertical space -->
+                <div class="flex-[2] grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1: Perbaikan Kode Material -->
+                    <div class="bg-gradient-to-br from-emerald-900 to-slate-900 rounded-2xl p-1 relative overflow-hidden shadow-lg shadow-emerald-900/10 flex flex-col h-full">
+                        <div class="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 h-full flex flex-col justify-between border border-emerald-500/20">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 class="text-xl font-bold tracking-tight text-white">Perbaikan Kode Material</h2>
+                                    <p class="text-emerald-300 text-sm mt-1">Data: M9</p>
+                                </div>
+                                <div class="p-3 bg-emerald-500/20 rounded-xl text-emerald-400">
+                                    <i class="ph-fill ph-wrench text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="flex justify-between items-end mb-3">
+                                    <span class="text-5xl font-bold text-white" id="valM9">...</span>
+                                    <span class="text-sm text-slate-400">Fixed</span>
+                                </div>
+                                <div class="w-full bg-slate-700/50 rounded-full h-4">
+                                    <div id="progM9" class="bg-emerald-500 h-4 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: FFF Class (Interchange) -->
+                    <div class="bg-gradient-to-br from-amber-900 to-slate-900 rounded-2xl p-1 relative overflow-hidden shadow-lg shadow-amber-900/10 flex flex-col h-full">
+                        <div class="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 h-full flex flex-col justify-between border border-amber-500/20">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 class="text-xl font-bold tracking-tight text-white">FFF Class (Interchange)</h2>
+                                    <p class="text-amber-300 text-sm mt-1">Data: M10</p>
+                                </div>
+                                <div class="p-3 bg-amber-500/20 rounded-xl text-amber-400">
+                                    <i class="ph-fill ph-arrows-left-right text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="flex justify-between items-end mb-3">
+                                    <span class="text-5xl font-bold text-white" id="valM10">...</span>
+                                    <span class="text-sm text-slate-400">Interchanged</span>
+                                </div>
+                                <div class="w-full bg-slate-700/50 rounded-full h-4">
+                                    <div id="progM10" class="bg-amber-500 h-4 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Register Mat SPO/ZHR02 -->
+                    <div class="bg-gradient-to-br from-blue-900 to-slate-900 rounded-2xl p-1 relative overflow-hidden shadow-lg shadow-blue-900/10 flex flex-col h-full">
+                        <div class="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 h-full flex flex-col justify-between border border-blue-500/20">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 class="text-xl font-bold tracking-tight text-white">Register Mat SPO/ZHR02</h2>
+                                    <p class="text-blue-300 text-sm mt-1">Data: M11</p>
+                                </div>
+                                <div class="p-3 bg-blue-500/20 rounded-xl text-blue-400">
+                                    <i class="ph-fill ph-files text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="flex justify-between items-end mb-3">
+                                    <span class="text-5xl font-bold text-white" id="valM11">...</span>
+                                    <span class="text-sm text-slate-400">Completion</span>
+                                </div>
+                                <div class="w-full bg-slate-700/50 rounded-full h-4">
+                                    <div id="progM11" class="bg-blue-500 h-4 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION B: KPI CARDS (Shrunk Height / Flex-grow 1) -->
+                <!-- Reduced padding inside grid to make them visually smaller/compact -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 lg:px-20">
+                    <!-- Card 4: Estimasi Reduce Cost -->
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg card-hover group relative overflow-hidden flex flex-col justify-center h-full">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-bl-full transition-all group-hover:bg-blue-500/10"></div>
+                        <div class="flex justify-between items-start relative z-10 mb-3">
+                            <div>
+                                <p class="text-slate-400 text-base font-medium">Estimasi Reduce Cost</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="totalValueDisplay">Loading...</h3>
+                            </div>
+                            <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl group-hover:bg-blue-500 group-hover:text-white transition-all">
+                                <i class="ph ph-currency-dollar text-2xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex items-center text-xs text-slate-500">
+                            <span class="text-blue-400 font-medium flex items-center gap-1 mr-2"><i class="ph ph-info"></i> Estimasi</span> dari item
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Total Kandidat -->
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg card-hover group relative overflow-hidden flex flex-col justify-center h-full">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-bl-full transition-all group-hover:bg-purple-500/10"></div>
+                        <div class="flex justify-between items-start relative z-10 mb-3">
+                            <div>
+                                <p class="text-slate-400 text-base font-medium">Total Kandidat</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="totalItemsDisplay">2446</h3>
+                            </div>
+                            <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl group-hover:bg-purple-500 group-hover:text-white transition-all">
+                                <i class="ph ph-package text-2xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex items-center text-xs text-slate-500">
+                            <span class="font-medium text-slate-300 mr-1">5453</span> Material
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript for Data & Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- CONFIG: LINK DATA ---
+            const LINK_PUBHTML = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRembn3XE_sB_rJRqWDqpPKymK_9Gg2UgAWJpFHCFsXZuqXYTJBMxpoUGoi1Nfstufn__ZVwIEvL7Ob/pubhtml';
+            const LINK_CSV = LINK_PUBHTML.replace('/pubhtml', '/pub?output=csv');
+            
+            // --- DATA SAMPLE (Agar tidak blank saat load awal) ---
+            const sampleData = [
+                { code: "1000003599", desc: "RUBBER MOUNTING BJORK", mpn: "000 322 32 85", genuine: "Non Genuine", equipId: "WT48432520", brand: "MERCEDES BENZ", price: 240000, value: 2400000, site: "TDM", loc: "Kalimantan", status: "Kandidat FF Class", recLog: "OK", verPlant: "OK", verSmach: "Chek" },
+                { code: "1000004125", desc: "BUSHING SPRING TS", mpn: "FT33312620", genuine: "Non Genuine", equipId: "3", brand: "MERCEDES BENZ", price: 850000, value: 2550000, site: "PMSS", loc: "Sumatera", status: "Nok", recLog: "Nok", verPlant: "Nok", verSmach: "Chek" },
+                { code: "1000005231", desc: "SEAL KIT HYDRAULIC", mpn: "707-99-46300", genuine: "Genuine", equipId: "PC200-8", brand: "KOMATSU", price: 1200000, value: 6000000, site: "BUMA", loc: "Kalimantan", status: "Kandidat FF Class", recLog: "OK", verPlant: "OK", verSmach: "OK" },
+                { code: "1000006789", desc: "FILTER OIL ELEMENT", mpn: "1R-0739", genuine: "Genuine", equipId: "D8R", brand: "CATERPILLAR", price: 450000, value: 4500000, site: "PAMA", loc: "Kalimantan", status: "Kandidat FF Class", recLog: "OK", verPlant: "OK", verSmach: "OK" }
+            ];
+
+            let currentData = [...sampleData];
+
+            // --- 1. INITIAL LOAD (AUTO SYNC) ---
+            syncData();
+
+            // --- 2. SYNC LOGIC ---
+            function syncData() {
+                const badge = document.getElementById('dataSourceBadge');
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping"></span> Syncing...';
+                
+                // Gunakan LINK_CSV langsung dengan PapaParse Download
+                Papa.parse(LINK_CSV, {
+                    download: true,
+                    header: false, // Baca sebagai array mentah agar bisa akses index angka
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        const rawRows = results.data;
+                        console.log("Data Rows:", rawRows.length);
+
+                        // -- MAPPING DATA SPESIFIK (0-based Index) --
+                        // Kolom L = Index 11
+                        // M9 (Index 8, 12), M10 (Index 9, 12), M11 (Index 10, 12)
+                        
+                        const valL2  = getSafeVal(rawRows, 1, 11) || "80%";
+                        const valM9  = getSafeVal(rawRows, 8, 12) || "0%";
+                        const valM10 = getSafeVal(rawRows, 9, 12) || "0%";
+                        const valM11 = getSafeVal(rawRows, 10, 12) || "94.14%";
+                        
+                        // --- HITUNG "TOTAL KANDIDAT" DARI KOLOM L (INDEX 11) ---
+                        // Mengulang semua baris dan mencari kata "Kandidat FF" di kolom L
+                        let countKandidatFF = 0;
+                        if(rawRows && rawRows.length > 0) {
+                            rawRows.forEach(row => {
+                                // Cek apakah index 11 (Kolom L) ada isinya dan mengandung "Kandidat FF"
+                                if(row[11] && row[11].toString().toLowerCase().includes("kandidat ff")) {
+                                    countKandidatFF++;
+                                }
+                            });
+                        }
+                        
+                        // Update display Total Kandidat secara spesifik
+                        // Jika countKandidatFF 0 (misal gagal baca), gunakan fallback 2446
+                        const displayCount = countKandidatFF > 0 ? countKandidatFF : 2446;
+                        document.getElementById('totalItemsDisplay').textContent = displayCount;
+
+                        // Update Dashboard UI lainnya
+                        // Perhatikan: kita masih pakai currentData (sample) untuk tabel
+                        // agar tabel tidak kosong/rusak jika mapping kolom CSV tidak sesuai ekspektasi.
+                        // Namun kartu Total Kandidat sudah pakai Real Data.
+                        updateDashboard(currentData, valL2, valM9, valM10, valM11);
+                        
+                        // Override nilai totalItemsDisplay lagi setelah updateDashboard (karena updateDashboard meresetnya)
+                        document.getElementById('totalItemsDisplay').textContent = displayCount;
+
+                        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span> Live Data';
+                        badge.className = "text-xs font-medium px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full transition-all flex items-center gap-2";
+                    },
+                    error: function(err) {
+                        console.error("Sync Failed:", err);
+                        // Fallback ke nilai default jika gagal koneksi
+                        updateDashboard(currentData, "80%", "0%", "0%", "94.14%");
+                        
+                        // Pastikan Total Kandidat tetap 2446 saat offline/error
+                        document.getElementById('totalItemsDisplay').textContent = "2446";
+
+                        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Offline (Sample)';
+                        badge.className = "text-xs font-medium px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full transition-all flex items-center gap-2";
+                    }
+                });
+            }
+
+            // Safe Cell Getter
+            function getSafeVal(rows, rowIdx, colIdx) {
+                if(rows && rows[rowIdx] && rows[rowIdx][colIdx]) {
+                    return rows[rowIdx][colIdx].toString().trim();
+                }
+                return null;
+            }
+
+
+            // --- UPDATE UI FUNCTION ---
+            function updateDashboard(data, valL2, valM9, valM10, valM11) {
+                // Table Stats
+                const totalValue = data.reduce((acc, curr) => acc + (curr.value || 0), 0);
+                // Genuine Count calculation removed as it's now static HTML
+
+                // --- 1. UPDATE ACV CATALOGUE ---
+                let actualVal = parseFloat(String(valL2).replace('%', ''));
+                if(isNaN(actualVal)) actualVal = 80;
+
+                const targetPercent = 100;
+                const gapPercent = (actualVal - targetPercent).toFixed(0);
+                const gapSign = gapPercent >= 0 ? "+" : "";
+                // Increase font size for GAP
+                const gapColorClass = gapPercent < 0 ? "text-rose-400 text-4xl" : "text-emerald-400 text-4xl";
+
+                const catalogueData = [
+                    { label: "Target Achievement", value: targetPercent + "%", color: "text-white" },
+                    { label: "Actual Progress", value: actualVal + "%", color: "text-cyan-300" },
+                    { label: "Gap Analysis (Diff)", value: `<span class="${gapColorClass}">${gapSign}${gapPercent}%</span>`, isHtml: true },
+                    { label: "Review Log Status", value: "Done", color: "text-white" }
+                ];
+                renderCatalogueList(catalogueData);
+
+                // --- 2. UPDATE PROGRESS CARDS ---
+                updateProgressCard('valM9', 'progM9', valM9);   // Perbaikan Kode Material
+                updateProgressCard('valM10', 'progM10', valM10); // FFF Class
+                updateProgressCard('valM11', 'progM11', valM11); // Register Mat
+
+                // --- 3. UPDATE KPI ---
+                animateValue("totalValueDisplay", 0, true);
+                // animateValue("genuineCount", genuineCount); // Removed dynamic update
+            }
+
+            function updateProgressCard(textId, barId, valStr) {
+                let val = String(valStr).trim();
+                // Ensure format matches "XX%"
+                if(!val.includes('%') && !isNaN(parseFloat(val))) val += '%';
+                
+                let num = parseFloat(val.replace('%',''));
+                if(isNaN(num)) num = 0;
+                if(num > 100) num = 100;
+
+                document.getElementById(textId).textContent = val;
+                document.getElementById(barId).style.width = num + '%';
+            }
+
+            // --- RENDER HELPERS ---
+            function renderCatalogueList(data) {
+                const listContainer = document.getElementById('acvCatalogueList');
+                listContainer.innerHTML = '';
+                data.forEach((item) => {
+                    const div = document.createElement('div');
+                    // Bigger padding, larger layout
+                    div.className = "flex flex-col gap-2 p-6 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/10 transition-colors shadow-inner flex-1";
+                    
+                    // Larger text
+                    const valueContent = item.isHtml ? item.value : `<span class="text-4xl font-bold font-mono ${item.color || 'text-white'}">${item.value}</span>`;
+                    
+                    div.innerHTML = `<span class="text-sm text-purple-300 font-medium uppercase tracking-wider mb-1">${item.label}</span>${valueContent}`;
+                    listContainer.appendChild(div);
+                });
+            }
+
+            function animateValue(id, end, isCurrency = false) {
+                const obj = document.getElementById(id);
+                if (!obj) return;
+                if(isCurrency) { obj.textContent = "Rp " + end.toLocaleString('id-ID'); return; }
+                obj.textContent = end;
+            }
+        });
+    </script>
+</body>
+</html>
